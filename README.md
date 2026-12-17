@@ -18,9 +18,10 @@ The project studies traffic jams that form quickly. It uses two kinds of jam:
 A road segment is a stretch of road between two junctions.
 
 The slowdown jams use Uber Movement data. Uber Movement was Uber's public data service. It
-published average road speeds and travel times computed from Uber trips. It was shared under
-non-commercial terms, which is one reason this repository is private. Uber has since shut the
-service down.
+published average road speeds and travel times computed from Uber trips. Uber has since shut the
+service down. Its data was shared under the Creative Commons Attribution-NonCommercial 3.0 license,
+so the Nairobi data here may be used for non-commercial work only, with this credit: "Data retrieved
+from Uber Movement, (c) 2020 Uber Technologies, Inc., https://movement.uber.com".
 
 ## What is in the repository
 
@@ -49,7 +50,10 @@ a checksum for each file.
 | `nairobi_uber_speeds_2018-2019.tar.gz` (657 MB) | Uber Movement hourly speeds for 4,817 road segments in Nairobi, Jan 2018 – Dec 2019. Each segment is named by its OpenStreetMap ID. Also each segment's average speed for each hour of the day, and one file per segment. Original name: `segment-speeds-nairobi.tar.gz`. |
 | `nycdot_feed_2014-11_to_2016-07.tar.gz` (411 MB) | Speed and travel time on 153 NYC DOT road segments, about once a minute, Nov 2014 – Jul 2016. Jerome White collected it from the NYC DOT feed. Ten CSV files with columns `node, speed, travel_time, as_of`. `node` is the segment's `id` in `nycdot_2014_2016/traffic_node.csv`. |
 | `nycdot_open_data_toi_file_2M_rows.csv.gz` (21 MB) | The 2 million most recent rows, up to 13 Aug 2022, of the NYC Open Data dataset "DOT Traffic Speeds NBE". The thesis used it for two checks: how often a slowdown jam contains a sudden jam, and whether travel time falls as speed rises. The code calls it `toi_file.csv`. |
-| `jerome-white_nyc-traffic_e5b42841dc9b.tar.gz` | A copy of Jerome White's public repository [jerome-white/nyc-traffic](https://github.com/jerome-white/nyc-traffic) at commit `e5b4284`. Its code collected the 2014–2016 feed and drew the NYC DOT plots. The copy is kept in case that repository disappears. |
+
+Jerome White's code, which collected the 2014–2016 feed and drew the NYC DOT plots, is in his
+public repository [jerome-white/nyc-traffic](https://github.com/jerome-white/nyc-traffic). The
+version used is commit `e5b4284`.
 
 The Nairobi and 2014–2016 files came from Shiva Iyer's NYU home folder
 (`Research/traffic/traffic_jams/data/Nairobi/` and `Research/traffic/jerome_data/`). The 2-million-row
