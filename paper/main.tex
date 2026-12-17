@@ -1,0 +1,134 @@
+%% 
+%% Copyright 2007-2020 Elsevier Ltd
+%% 
+\documentclass[preprint,12pt,review,authoryear]{elsarticle}
+
+\usepackage{lineno,hyperref}
+
+\usepackage[utf8]{inputenc}
+\usepackage{stix}
+\usepackage{fullpage}
+\usepackage{amsmath}
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{subcaption}
+\usepackage{ifthen}
+\usepackage{tabularx}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{color}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{tcolorbox} % for colored boxes
+\usepackage{url}
+
+\definecolor{link}{RGB}{0,0,198}
+\definecolor{cite}{RGB}{145,0,0}
+\definecolor{url}{RGB}{0,75,0}
+
+\journal{Development Engineering Journal}
+
+\begin{document}
+
+\begin{frontmatter}
+
+%% Title, authors and addresses
+
+%% use the tnoteref command within \title for footnotes;
+%% use the tnotetext command for theassociated footnote;
+%% use the fnref command within \author or \affiliation for footnotes;
+%% use the fntext command for theassociated footnote;
+%% use the corref command within \author for corresponding author footnotes;
+%% use the cortext command for theassociated footnote;
+%% use the ead command for the email address,
+%% and the form \ead[url] for the home page:
+%% \title{Title\tnoteref{label1}}
+%% \tnotetext[label1]{}
+%% \author{Name\corref{cor1}\fnref{label2}}
+%% \ead{email address}
+%% \ead[url]{home page}
+%% \fntext[label2]{}
+%% \cortext[cor1]{}
+%% \affiliation{organization={},
+%%            addressline={}, 
+%%            city={},
+%%            postcode={}, 
+%%            state={},
+%%            country={}}
+%% \fntext[label3]{}
+%%
+%% use optional labels to link authors explicitly to addresses:
+%% \author[label1,label2]{}
+%% \affiliation[label1]{organization={},
+%%             addressline={},
+%%             city={},
+%%             postcode={},
+%%             state={},
+%%             country={}}
+%%
+%% \affiliation[label2]{organization={},
+%%             addressline={},
+%%             city={},
+%%             postcode={},
+%%             state={},
+%%             country={}}
+
+\title{Understanding Sudden Traffic Jams: From Emergence to Impact}
+
+\author[inst1]{Ankit Bhardwaj*}
+\ead{bhardwaj.ankit@nyu.edu}
+
+\author[inst1]{Shiva R. Iyer*}
+\ead{shiva.iyer@nyu.edu}
+
+\author[inst1]{Sriram Ramesh}
+\ead{sriram.ramesh@nyu.edu}
+
+\author[inst2]{Jerome White\fnref{note1}}
+\fntext[note1]{Part of this work was done when Dr. Jerome White was affiliated with New York University.}
+
+\author[inst1]{Laksminarayanan Subramanian}
+\ead{lakshmi@cs.nyu.edu}
+
+\affiliation[inst1]{organization={Department of Computer Science}, 
+                    addressline={New York University}, 
+                    city={New York}, 
+                    state={New York}, 
+                    country={USA}}
+
+\affiliation[inst2]{organization={Wadhwani AI}, 
+                    city={Mumbai}, 
+                    state={Maharashtra}, 
+                    country={India}}
+                    
+\fntext[note2]{* = Equal Contribution.}
+
+\begin{abstract}
+    \input{abstract}
+\end{abstract}
+
+\begin{keyword}
+    road traffic \sep traffic jams \sep traffic curve
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\input{1-intro}
+\input{2-materials-methods}
+\input{3-theory}
+\input{4-results}
+\input{5-discussion-conclusion}
+
+\section*{ACKNOWLEDGEMENTS}
+The work done by the authors Ankit Bhardwaj, Shiva Iyer, Sriram Ramesh, Jerome White, and Lakshminarayanan Subramanian in this paper has been supported by funding in part from the NYU CTED\footnote{https://www.nyucted.org/} and the industrial affiliates in the NYUWIRELESS research group\footnote{https://www.nyuwireless.com}, that funded Shiva Iyer in part as well as the air quality sensors used in the study. Shiva was also funded in part by an NSF Grant (award number OAC-2004572) titled “A Data-informed Framework for the Representation of Sub-grid Scale Gravity Waves to Improve Climate Prediction”. Shiva Iyer has also been supported by the Dean's Dissertation Fellowship and Graduate Teaching Assistantship in the Graduate School of Arts and Sciences at New York University. Ankit Bhardwaj was funded by the New York University Henry M. MacCracken Fellowship. Any opinions, findings, and conclusions, or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of New York University or Wadhwani AI.
+
+% Bibliography
+\appendix
+
+%% Harvard
+\bibliographystyle{elsarticle-harv}
+\bibliography{traffic}
+
+\end{document}

@@ -1,0 +1,52 @@
+\section{Discussion and Conclusion}
+\label{sec:discussion-conclusion}
+
+In this paper, we have presented the concept of sudden traffic jams, with a formal definition, the methodology to detect such jams and the corresponding theoretical foundation. It should be noted that sudden traffic jams are not a phenomenon emerging due to over-subscription of traffic flow but rather due to momentary bursts in the traffic. In our analysis, we found that highways and other free-flow segments are also susceptible to the phenomenon. Based on the comparisons between the three cities of New York, Nairobi, and S\~{a}o Paulo, we have determined that the city of Nairobi experiences unexpectedly higher severity of jams as compared to the other two cities. 
+
+Table \ref{tab:dev-stats} presents some key development indicators of the three cities including the population, percentage of households that own a car, number of segments in the Uber Movements dataset, and the mean jam time per segment per day (see Table \ref{tab:jam-stats}). We calculate the mean traffic load per segment in the city per segment by the simple formula given:
+
+\begin{equation*}
+    \text{Mean Traffic Load} = \frac{\text{Population}}{\text{Size of Household}}*\frac{\text{Household-Vehicle Percentage}}{100}*\frac{1}{\text{\#Segments}}
+\end{equation*}
+
+We assume an average household size of 4. We also assume that the result of the above formula is representative of the actual traffic load on the road segments in the cities.
+
+We note that the ratio of mean time spent in jam per road segment for S\~{a}o Paulo, New York, and Nairobi is approximately 1:1:3. At the same time, we also see that the corresponding ratio of traffic load per road segment is approximately 1:2:3. Comparison between Nairobi and S\~{a}o Paulo shows that approximately reducing the traffic load per segment by a factor of 3 also reduces the mean jam time by the same factor, as expected. On the other hand, consider the comparison between New York City and S\~{a}o Paulo, where S\~{a}o Paulo, despite having 2x lower mean traffic load, suffers on average, equal mean jam time. This shows that the traffic management in New York City might be better than S\~{a}o Paulo and Nairobi, leading to higher utilization of road capacity.
+
+\begin{table}[]
+    \centering
+    \resizebox{\textwidth}{!}{\begin{tabular}{p{0.12\columnwidth}|p{0.12\columnwidth}|p{0.18\columnwidth}|p{0.22\columnwidth}|p{0.18\columnwidth}|p{0.22\columnwidth}}
+        \textbf{City} & \textbf{Segments} & \textbf{Population} & \textbf{Household-Vehicle Percentage} & \textbf{Mean Jam Time} & \textbf{Mean Traffic Load} \\
+        \hline
+        Nairobi & 4949 & 4.4 M & 16.9\% & 1.89 & 37.56 \\
+        New York & 35602 & 8.4 M & 45\% & 0.67 & 26.54 \\
+        S\~{a}o Paulo & 89121 & 12.33 M & 40\% & 0.67 & 13.84
+    \end{tabular}}
+    \caption{Development statistics all three cities where we present the number of segments observed in Uber Movements data, the population based on recent surveys, percentage of households owning motor vehicles (cars), the mean amount of time spent in jams for each segment each day in hours and the average number of vehicles per segment. Sources: \citep{nyc_cars, nairobi_cars, sao_cars}.}
+    \label{tab:dev-stats}
+\end{table}
+
+While the lack of road infrastructure seems to be a key reason for the traffic crisis in Nairobi, we believe that traffic mismanagement and chaotic driving conditions are also some of the factors contributing to this.
+As described in section \ref{sec:curve}, the phenomenon of sudden jams emerges from the traffic collapse resulting from the decreasing link capacity in the spiraling region of the traffic curve. We now show how an aggressive driving culture can exacerbate the traffic congestion problem. Consider the empirical formulation of traffic curve presented in section \ref{sec:est-speed-density}. Based on our observations from speed-distributions shown in section \ref{sec:speed-dist}, we hypothesize that the traffic curve shifts from the free-flow phase to the spiraling phase at segment speeds around the value of $s_1$, or the first break point in the speed distribution. The point on traffic curve corresponding to this can be found by substituting s with $s_1$ in equations \ref{eqn:buffer-speed} and \ref{eqn:exit-speed} as follows:
+
+\begin{equation}
+    \begin{aligned}
+        B(s_1) &= \frac{l_c}{l_c+ts_1+t's_1^2}\\
+        C(s_1) &= \frac{s_1}{l_c+ts_1+t's_1^2}
+        \end{aligned}
+\end{equation}
+
+For aggressive driving behavior, we would consider smaller values of t and t'. This would result in a higher value for both $B(s_1)$ and $C(s_1)$, meaning that the point on the traffic curve will shift to the right and up. Note that the second transition point on the curve is fixed, and hence after curve fitting, we will obtain a higher downward slope in the second case (see Figure \ref{fig:agg_drive}). A higher slope in the spiraling region of the traffic curve can lead to more frequent and rapidly evolving jams, causing a larger duration of jam-time.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\columnwidth]{figures/agg_drive.png}
+    \caption{Traffic curves for aggressive and safe driving behavior. It can be seen that the transition point from the free-flow to the spiraling region in the curve moves diagonally upwards, leading to a higher downward slope in the spiraling region for the aggressive curve.}
+    \label{fig:agg_drive}
+\end{figure}
+
+How do we mitigate these jams? Obviously, the development of the road infrastructure will help the problem to a large extent, as in the case of S\~{a}o Paulo, but it comes at a significant economic cost. Hence, we ask: is there a smarter way of traffic management that can increase the utilization of existing road infrastructure? Again, turning to the traffic curve from section \ref{sec:curve}, the key idea is to be aware of the jam density and the threshold speed in a segment. Real-time instrumentation, such as the one in New York City, can inform drivers through navigation apps about impending congestion in a segment. Such knowledge can also be used in signaling at important points such as $n$-1 merges, where we observe the most instances of congestion resulting in prolonged jams. We believe designing such solutions will greatly benefit the developing cities around the world, which are disproportionately affected by the problem of traffic congestion.
+
+Thus, to conclude, the key takeaways from our work are the collections of observations about traffic jams -- they can appear in various scenarios, for various durations, and can potentially result in prolonged congestion of vehicles on the road, on many occasions lasting several hours at a stretch. Sudden jams that appear due to an increase in vehicle density beyond the threshold \emph{jam density} are particular types of jams that last for long periods of time. We have provided a traffic curve formalism for understanding the phenomena of traffic collapse leading up to sudden jams, and a formula for sudden jams in terms of the drop in acceleration. For more sparse data such as in the Uber movements dataset, where we do not have minute-on-minute data to use the formula, we have proposed an alternative approach to estimating the traffic curve from the speed data and some basic assumptions. We compute an upper limit on the speed at the jam density in a road segment from the speed distribution using two break points $s_1$ and $s_2$ in the cumulative distribution of speeds and call these jams as \emph{slowdown jams}.
+Using the loop detector data from the New York City Department of Transportation, we show that slowdown jams and sudden jams have a high correlation.
+Applying the hourly definition to Uber movements speed data, we see that the city of Nairobi experiences unexpectedly high severity of traffic jams as compared to New York City or S\~{a}o Paulo, cities representative of the developed and developing economies. We attribute some part of this result to chaotic driving conditions and traffic mismanagement and propose that designing smart solutions for increasing road capacity utilization based on our work would reduce the economic budget for tackling the problem.

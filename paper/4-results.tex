@@ -1,0 +1,222 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Sudden Jams in NYCDOT Dataset}
+\label{sec:newyorkcity}
+
+When characterizing sudden jams, signals with average reporting rates of 90~seconds or less were used. Further, segments had to have a polyline component. These two conditions reduced the total set of 153 segments to 98. Finally, to be eligible for jam classification, the observation and prediction components of a given window cannot contain missing data.
+
+\begin{figure}
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\columnwidth]{figures/nyc/characterization/frequency-D.png}
+    \caption{Average number of jams, per day, per segment, across
+      varying prediction and target windows. Observation and target windows were held equal, denoted here simply as "adjacent".}
+    \label{fig:char-avg}
+  \end{subfigure}
+  ~
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\columnwidth]{figures/nyc/characterization/variance-prediction-D.png}
+    \caption{Average standard deviation of per day, per segment jam counts}
+    \label{fig:char-std}
+  \end{subfigure}
+  \caption{Sudden jam characterization across all segments in the network}
+  \label{fig:characteristics}
+\end{figure}
+
+Recall that a window consists of three components---observation, prediction, and target. A window is considered a sudden traffic jam if the average speed between the observation and target portions decreases by more than a particular rate. ``Prediction window'' is thus the time between the observation and target portions. \autoref{fig:characteristics} presents an overview of frequency using a fixed $\alpha=-0.002$, and window sizes varying from 1 to 10 minutes. The two window portions---observation and target---remained equal throughout. As such, they are denoted simply as ``adjacent.'' The frequency of sudden jams depends not only on the characteristics of the segment but on parameters to \autoref{eqn:sudden-drop}; in particular, the size of the window and the choice of~$\alpha$.
+
+\autoref{fig:char-avg} outlines the inverse relationship between sudden jam frequency and respective window sizes on a sample segment. Prediction windows range from 0 to 10, where 0 signifies a comparison between adjacent points in time. The adjacent windows range from 1 to 10, as a lower bound of 0 would mean a comparison between non-existent windows. Darker cells denote higher occurrences, with each cell annotated with the number of occurrences. The number of sudden jams increases as the size of the adjacent window increases and as the size of the prediction window decreases. The increase across prediction windows is exponential, while the increase across the adjacent windows is linear.  
+With respect to the adjacent windows, this relationship is likely due to variability in average speed. Using observation and prediction windows of size one means that the model is taking into consideration ``unsmoothed'' values. In some cases, these observations may not be entirely representative of actual conditions; a result of measurement anomalies, for example. As window sizes increase, spurious values can augment average speed such that a sudden jam is harder to determine. With respect to prediction windows, the inverse relationship is largely a result of the manner in which sudden traffic is calculated: larger prediction windows require a larger decrease in speed between the observed and target windows to be classified as traffic events.
+
+\autoref{fig:char-std} presents the average standard deviation at varying adjacent window sizes across all segments considered. The large number of traffic incidents shown in \autoref{fig:char-avg} for smaller adjacent window segments is dominated by a relatively small number of road segments. Measurements across mid to large windows, while less in number, are spread more evenly.
+
+
+
+\subsection{Slowdown Jams in Uber Movements Dataset}
+\label{sec:nairobi}
+
+We apply the $\frac{s_1+s_2}{4}$ threshold on every one of the valid segments in all three cities. We observe the statistics for the slowdown jams in the three cities as shown in Table \ref{tab:jam-stats}. From the table, it is clear that the average jam time per segment per day for Nairobi is outrageously higher than (almost 3x) the same for New York City and S\~{a}o Paulo.
+
+\begin{table}[]
+    \centering
+    \resizebox{\textwidth}{!}{\begin{tabular}{p{0.12\columnwidth}|p{0.12\columnwidth}|p{0.18\columnwidth}|p{0.12\columnwidth}|p{0.18\columnwidth}|p{0.18\columnwidth}}
+        \textbf{City} & \textbf{Segments} & \textbf{Valid Segments} & \textbf{Jams} & \textbf{Total Jam Hours} & \textbf{Mean Jam Time} \\
+        \hline
+        Nairobi & 4949 & 3063 & 3930954 & 4753618 & 1.89 \\
+        New York & 35602 & 25371 & 8400572 & 14033002 & 0.67 \\
+        S\~{a}o Paulo & 89121 & 53658 & 20091200 & 29340467 & 0.67
+    \end{tabular}}
+    \caption{Jam statistics for slowdown jams across all three cities. We present the number of segments, the number of valid segments with sufficient data points, the number of slowdown jams observed, the total hours across all jams, and the mean amount of time spent in jams for each segment each day in hours.}
+    \label{tab:jam-stats}
+\end{table}
+
+We present the histogram distribution of the time of jams occurring in Figure \ref{fig:jam-times} and of the duration of jams in Figure \ref{fig:jam-duration}. From Figure \ref{fig:jam-times}, we observe that the jam time patterns for S\~{a}o Paulo and New York City match each other largely, with both cities suffering congestion during late night hours while Nairobi presents an inverted case with most of the congestion occurring during afternoon hours. In Figure \ref{fig:jam-duration}, we observe that for all three cities, most jams last only one hour. This refers to the pattern of finding only one entry in the speed time series to be less than the threshold surrounded by entries that are larger than the threshold.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=0.8\columnwidth]{figures/time_nairobi.png}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=0.8\columnwidth]{figures/time_new_york.png}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=0.8\columnwidth]{figures/time_sao_paulo.png}
+    \end{subfigure}
+    \caption{Histogram of times when jams occur in all three cities. Both S\~{a}o Paulo and New York City show a similar pattern in terms of jam times, with many jams observed during late night hours while in Nairobi, we observe most jams around the afternoon.}
+    \label{fig:jam-times}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=0.8\columnwidth]{figures/duration_nairobi.png}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=0.8\columnwidth]{figures/duration_new_york.png}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.7\textwidth}
+        \centering
+        \includegraphics[width=0.8\columnwidth]{figures/duration_sao_paulo.png}
+    \end{subfigure}
+    \caption{Histogram of the total duration of jams in all three cities. All cities, Nairobi, S\~{a}o Paulo, and New York City show a similar pattern in terms of jam duration, with most jams observed to last only a single hour. In New York City, we see the highest fraction of jams lasting more than one hour.}
+    \label{fig:jam-duration}
+\end{figure}
+
+
+\subsection{Investigating Important Junctions}
+\label{sec:qualitative}
+
+\begin{table}
+    \centering
+    \resizebox{\columnwidth}{!}{
+    \begin{tabular}{rrrrrr}
+        \toprule
+        Way ID & Total hours in jams & Number of Jams & Mean hours in a jam & Mode hours in a jam & Mode hour of day \\
+        \midrule
+        % 555497908 & 373 & 12 & 0.45 & 2.0 & 13:00 \\
+        9931279 & 1453 & 1453 & 1.77 & 1.0 & 05:00 \\
+        678371493 & 865 & 334 & 1.05 & 2.0 & 13:00 \\
+        364279376 & 643 & 219 & 0.78 & 2.0 & 13:00 \\
+        678371494 & 658 & 259 & 0.80 & 2.0 & 13:00 \\
+        4724017 & 2763 & 2763 & 3.37 & 1.0 & 12:00 \\
+        336067605 & 3303 & 3303 & 4.02 & 1.0 & 15:00 \\
+        39573541 & 405 & 162 & 0.49 & 2.0 & 11:00 \\
+        580233744 & 4092 & 4082 & 4.92 & 1.0 & 14:00 \\
+        4742016 & 4794 & 4794 & 5.84 & 1.0 & 14:00 \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Sample of 9 segments from the 6 junctions, showing total hours in jams, the number jams observed, the mean hours per day spent in jams, the mode hours (most commonly observed jam duration), and the mode hour of the day (most commonly observed time of day when jams occur).}
+    \label{tab:example-jam-stats}
+\end{table}
+
+Table \ref{tab:example-jam-stats} shows statistics for six representative junctions in the city of Nairobi, covering a variety of settings -- T-junctions in the city, highway merges and roundabouts, and figures~\ref{fig:nairobi-junction-A} to \ref{fig:nairobi-junction-F} show some sample snapshots for the six segments on various days. The faint lines show the input segments into the output segment(s) of interest, which are shown with thicker lines. The red color shows a jam, which is when the speed in a segment drops below the $\frac{s_1+s_2}{4}$ for that segment. The snapshots show how the average speeds in the segments vary over the course of the day.\footnote{For the sake of brevity, we only show handpicked snapshots for each of the junctions that best illustrate the different phases. We will be happy to share our analyzed data in greater detail as needed for the reproduction of our results.}
+
+We note a large number of instances of prolonged congestion (i.e. jam) in the sink segment in junctions B, D, and E. In the roundabout junctions C and F, we observe jams at one or two output sink segments.  
+We observe that in many cases, the jams persist for over 2 to 3 hours. In the junctions B, D, and E particularly, which are all 2-1 merges, we observe that the average speed in the output segment is below the respective threshold continuously for more than several hours on multiple days.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth, height=4.5cm]{figures/nairobi/maps/junction_a_map.png}
+        \caption{Junction A, a 2-1 merge.}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.55\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/nairobi/phases/junction-A-2018-12-10.pdf}
+        \caption{Speed profile for Junction A}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth, height=4.5cm]{figures/nairobi/maps/junction_b_map.png}
+        \caption{Junction B, a 2-1 merge at a U-turn}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.55\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/nairobi/phases/junction-B-2019-05-06.pdf}
+        \caption{Speed profile for Junction B}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth, height=4.5cm]{figures/nairobi/maps/junction_c_map.png}
+        \caption{Junction C, a roundabout with 4 sources and 4 sinks}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.55\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/nairobi/phases/junction-C-2019-12-16.pdf}
+        \caption{Speed profile for Junction C}
+    \end{subfigure}\quad
+    \caption{Junctions A through C. On the left, we have maps with arrows showing the direction of traffic flow. On the right, we see the speeds observed in different segments. Faint lines represent in-flow traffic while thick lines represent out-flow traffic. Red is used to represent speeds below the threshold. \textit{(use color in print)}}
+    \label{fig:nairobi-junction-A}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth, height=4.5cm]{figures/nairobi/maps/junction_d_map.png}
+        \caption{Junction D, a 2-1 merge at a T-junction}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.55\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/nairobi/phases/junction-D-2018-01-08.pdf}
+        \caption{Speed profile for Junction D}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth, height=4.5cm]{figures/nairobi/maps/junction_e_map.png}
+        \caption{Junction E, a 2-1 merge at another T-junction}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.55\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/nairobi/phases/junction-B-2019-05-06.pdf}
+        \caption{Speed profile for Junction B}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth, height=4.5cm]{figures/nairobi/maps/junction_f_map.png}
+        \caption{Junction F, another roundabout with 4 sources and 4 sinks}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.55\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/nairobi/phases/junction-C-2019-12-16.pdf}
+        \caption{Speed profile for Junction C}
+    \end{subfigure}\quad
+    \caption{Junctions D through F. Again, we have maps on the left and speed profiles on the right. Faint lines represent in-flow traffic while thick lines represent out-flow traffic. Red is used to represent speeds below the threshold. \textit{(use color in print)}}
+    \label{fig:nairobi-junction-F}
+\end{figure}
+
+
+\subsection{Travel Time Impact}
+\label{sec:travel_time}
+For an individual segment of fixed length, the travel time for the segment and the mean speed are expected to follow an inversely proportional relation. We validated this assumption for the NYCDOT dataset by computing the product of travel time and mean speed for all entries of particular segments, and computing the coefficient of variation of these products. The coefficient of variation equals the ratio of standard deviation to the mean of the data, and a value of less than one is considered to be a small variation in data. Given that we expect the product to remain constant, our threshold for the coefficient of variation should be much smaller. In practice, we obtained a value of less than \textbf{0.1} for all road segments in the NYCDOT dataset except 2 outliers, with most segments having values in the range of \textbf{$\sim$0.01}. Thus, we can assume for individual segments:
+
+\begin{equation*}
+    travel \text{ } time \propto \frac{1}{mean \text{ } speed}
+\end{equation*}
+
+Under jam conditions, the average segment speed can fall down to 5 km/hr for a segment with an operational speed of 50 km/hr, meaning that the travel time for jammed segments can see up to 10x increase. Depending on the source and destination as well as the commute path taken, the impact of jams on travel time will be variable. In the Uber movements dataset, we find the travel time data for cities of Nairobi and S\~{a}o Paulo between source and destination hex-clusters averaged by hour buckets per day from January 2020 to March 2020. Due to differences in resolution from speed data as well as lacking data on the commute path between the clusters, we have been unable to join the travel time data with the speed data to understand the impact of jams on travel time with high granularity. Still, we compared the maximum observed mean travel time on the segments to the average of the mean travel time. The results are shown in Figure \ref{fig:tt_impact}. We observe that for a majority of source-destination pairs, the travel time in a jam can be more than 50\% of the average travel time. For a smaller fraction of cases, the jam can cause the travel time to increase by 3x or higher.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/tt_impact_nairobi.png}
+    \end{subfigure}
+    \quad
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{figures/tt_impact_saopaulo.png}
+    \end{subfigure}
+    \caption{Travel time blow up for different source-destination pairs in Nairobi and Sao Paulo. In more than 50\% of such pairs, we find an increase in travel time of more than 50\%.}
+    \label{fig:tt_impact}
+\end{figure}

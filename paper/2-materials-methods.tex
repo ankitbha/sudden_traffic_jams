@@ -1,0 +1,50 @@
+\section{Materials}
+\label{sec:materials}
+
+\subsection{New York City Department of Transportation Data}
+
+This data comes from the City of New York Department of Transportation~(\textsc{nycdot}). The department provides a website \citep{nydot} that publishes traffic information for various traffic segments throughout the five boroughs of New York City; there are currently 153 such segments. Each segment has a name, a unique identifier, and location data. The name is a string describing the segment as most resident travelers would, ``FDR, north 25th at 63rd street,'' for example. The location data consists of a polyline, suitable for understanding the geography of the segment and placing it on a map.
+
+Along with basic information, measurements come with a timestamp and two types of speed data: the average vehicular speed over the segment, and the average time required to traverse the segment. In theory, each signal is continuous---its timestamp representing a snapshot. In practice, and due to limitations in polling, the information is updated each minute. Thus, although the timestamp is at the granularity of seconds, it can be resampled to the granularity of minutes without loss of generality.
+
+\begin{figure*}
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\columnwidth]{figures/nyc/characterization/map-operational.png}
+    \caption{Measured road segments in across the New York City
+      area. Segments in black are those with reporting times of
+      75 seconds or less. \textit{(use color in print)}}
+    \label{fig:map-operational}
+  \end{subfigure}~
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\columnwidth]{figures/nyc/characterization/reporting-times.png}
+    \caption{Distribution of reporting times.}
+    \label{fig:reporting-distribution}
+  \end{subfigure}
+  \caption{Available segments in the loop detector data feed from NYC DoT from November 2014 to April 2016. The left plot shows the segments on the map, color-coded by the reporting frequency, and the right side shows the distribution of reporting frequencies.}
+  \label{fig:nyc-dot-data}
+\end{figure*}
+
+However, the reporting reliability at each segment varies, so not all segments have reports for each minute. Further, periodic system downtime, on both the reporting and collection end, prevented complete continuous polling. For a section of the data collected between November~2014 through April~2016, on average, a segment consists of approximately 513,000 measurements instead of the expected 740,000 measurements. Inter-polling statistics---the average amount of time between traffic measurements---is one way of describing a segments' reliability. For the above-mentioned section of the data, the average inter-polling time across all segments was approximately 7.85~minutes, however that number is dominated by a few very unreliable segments as the standard deviation is almost 63~minutes. In the best case, there is a measurement every 66.88~seconds; in the worst, every 12.72~hours. \autoref{fig:reporting-distribution} presents a distribution of average reporting times across the signals.
+
+\subsection{Uber Movements Speed Data for Nairobi, New York City and S\~{a}o Paulo}
+
+\begin{figure}
+      \centering
+      \includegraphics[width=0.8\columnwidth]{figures/nairobi/speeds-cdf.pdf}
+      \caption{Cumulative distribution of hourly traffic speeds across all the segments in the city of Nairobi.}
+      \label{fig:speed-cdf-plot}
+\end{figure}%
+    
+We analyzed the Uber Movements data for Nairobi city in Kenya, New York city in the United States of America, and S\~{a}o Paulo in Brazil to study sudden traffic jams \citep{uber}. The data has hourly average speeds in all road segments in the city. Every segment or way in the dataset is defined as the stretch of road between two junctions. Each road segment has multiple nodes which are used to characterize the stops along the way, and the dataset consists of average speed values every hour for every pair of source and destination nodes. To calculate the average speed in a segment, all the individual speeds across all consecutive pairs of source-destination nodes in the segment were averaged. Each segment corresponds to a \emph{way} in OpenStreetMap \citep{OpenStreetMap}, denoted by a $way\_id$, and therefore we are able to look up these segments on a map. 
+
+We analyzed the dataset from January 2018 to March 2020. The cities of Nairobi, New York, and S\~{a}o Paulo have respectively 4,949; 35,602, and 89,121 segments respectively.
+Figure~\ref{fig:speed-cdf-plot} shows the cumulative distribution of mean segment speeds across all 4,949 segments for the city of Nairobi. 
+From the data of Nairobi city, we notice that only 12\% of the average speed exceeds the speed limit of 50 km/hr \citep{rhinodrive} and the average length of such a road segment is about 80 m long \citep{mapzen}. 
+We see similar behavior of speed distributions for NYC and S\~{a}o Paulo. After sampling the mean speed time series of each segment using a Poisson distribution with $\lambda = 8$ (for removing temporal correlations), we put an assertion on the segments to have at least 20 sampled points for generating reliable speed distribution curves. After applying the above condition, we are left with $3,063$; $25,371$, and $53,658$ segments for Nairobi, New York City, and S\~{a}o Paulo respectively. In our downstream analysis, we take these segments and compute traffic jams based on an hourly-resolution definition.
+
+While one would like to validate the Uber Movements data using other well-known sources of traffic data like Google Maps, etc, this exercise presents several hurdles in practice. We investigated the possibility of “ground truthing” the Uber movements dataset using google maps. The most notable obstacle in this attempt is that Google maps don’t provide access to historical data. The Uber movement data for all cities ranges from 2018-2020, and comparing it with the google maps data at the time of writing this article requires assuming that the traffic patterns have remained constant over the last 2-3 years. We consider this assumption questionable since 2-3 years is sufficient time for the road network and corresponding traffic conditions to change, especially in the context of developing countries. Another challenge is that Google distance matrix API (google maps API) only gives travel-time estimates between origin and destination points and does not give average speed per road segment. The Uber movement data also provides aggregated and bracketed travel time estimates, but the travel time data has not been used much in our analysis. While one could validate the Uber travel time data using google maps after taking the earlier assumption, one would have to further assume that the correctness of Uber travel time data implies the correctness of Uber speed data. Similar challenges emerge when other sources of data are considered for validation.
+
+In fact, there has been a prior study validating Uber travel time data against Google maps travel time predictions [\cite{uber_google}], that makes the constant traffic pattern assumption, albeit over a smaller time duration of 6 months for the city of Sydney, Australia. \cite{uber_google} notes that travel time from Google and from Uber is generally similar but the observations from the Uber data are systematically lower than Google’s predictions. Differences in the data collection method (actual trip time for Uber vs prediction for Google), as well as the corresponding subtle intents and objectives (like faster trips for Uber vs reliable estimation for Google), have been attributed as possible causes of this behavior. \cite{uber_google} indicates that the Uber travel time data is likely to be correct and potentially valid. Thus, by extension, we assume the correctness of the Uber speed data in all our downstream analyses.

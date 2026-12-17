@@ -1,0 +1,224 @@
+\section{Theory and Empirical Approximations}
+\label{sec:theory}
+
+\subsection{Traffic Curve and Traffic Collapse}
+\label{sec:curve}
+
+A transportation network is a collection of \emph{segments} or \emph{links}, where a segment/link consists of a set of geographic coordinates representing a polyline and a collection of \emph{observations}. Observations are a family of average speeds along and/or travel time across the polyline at an instance in time: $\{(x, y)_t\}_{t\in\mathbb{N}}$, where~$x$ and~$y$ are speed and travel time, respectively. For convenience and consistency with data, travel time is dropped from the formalization, allowing the speed at time~$t$ for a given segment~$x$ to be denoted as simply $x_{t}$. Every finite stretch of road, a \emph{link}, can be associated with a \emph{traffic density}, or the fraction of the link capacity that is occupied by vehicles, at a given time. This may equivalently be expressed by the \emph{buffer size or buffer capacity} ($B_\ell$), which is the number of vehicles in the link. The \emph{exit rate} or \emph{exit capacity} ($C_\ell$) of a link is defined as the number of vehicles exiting the link per unit time. The traffic curve captures the variation between these two parameters \citep{Jain2012Road}. At high traffic densities (indicating traffic jams), links have very low operational exit capacities and at low densities, the exit rate varies linearly with the density (figure~\ref{fig:curves}). We define the optimal operating points of a traffic curve based on \emph{optimal exit rate} $C^*_\ell$ where the exit rate is the highest and the corresponding $B^*_\ell$, the \emph{optimal buffer size} at $C^*_\ell$.  Based on the traffic curve, one can define the maximum exit rate of a link as a function of the current buffer capacity as shown in Figure~\ref{fig:curves}. The maximum exit rate is the maximum number of vehicles that can exit the buffer per-unit time, $C_\ell(B_\ell(t))$, which is also equal to the maximum sustainable flow rate at equilibrium for a given buffer capacity.
+
+\begin{figure}[ht]
+  \begin{subfigure}{0.45\columnwidth}
+    \centering
+    \includegraphics[width=0.9\columnwidth]{figures/traffic-curve-instant.pdf}
+  \end{subfigure}~
+  \begin{subfigure}{0.45\columnwidth}
+    \centering
+    \includegraphics[width=0.8\columnwidth]{figures/injection-rate.pdf}
+  \end{subfigure}
+  \caption{Traffic curves showing the instantaneous exit rate (left) and the maximum exit rate (right) as functions of the buffer size}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.4\columnwidth]{figures/freeway-merge.pdf}
+    \caption{Merging of two freeways}
+    \label{fig:freeway_merge}
+\end{figure}
+
+Now, consider the case where the input rate is larger than the optimal exit rate for a short time period, causing the link buffer to grow. Once the buffer size increases beyond the optimal value $B^*_\ell$, the exit rate begins to decrease, leading to a more rapid increase of the buffer size, which further perpetuates the cycle, until a point is reached when the buffer is full and the exit rate is at its lowest possible value. This is called a \emph{traffic collapse}. A very common real-world example is two freeways merging into a single freeway. A simple example is illustrated in figure~\ref{fig:freeway_merge}, where vehicles in $L$ are merging with the stream of vehicles on $H$. This simple example can be viewed in two ways: two lanes in the same freeway merging into a single lane or two separate freeways merging or a single lane merging into a freeway. To visualize this problem from the perspective of traffic curves, consider three links in the setup: (a) $H_{bef}$ representing, a small segment of $H$ (covering a short distance of up to 0.5 miles) before the merge point; (b) a small segment $L$ before the merge point; (c) $H_{aft}$, representing a small segment of $H$ after the merge point.  Each of the links can be associated with their corresponding traffic curves. Since we are dealing with a discrete version approximation using traffic curves, we should choose reasonable lengths to have meaningful buffer values for the links. The above traffic merging can be viewed using a simple 3-link topology where $H_{bef}$ and $L$ merge into $H_{aft}$, and each segment has an associated traffic curve. We primarily concentrate on two specific parameters of $H_{aft}$:$C_l^*(H_{aft})$ and $B_l^*(H_{aft})$. If the sum total of the exit rates of $H_{bef}$ and $L$ is always less than the optimal exit rate $C_l^*(H_{aft})$, then the merging never faces a congestion problem. If, however, the sum of the input rates of $L$ and $H_{bef}$ is larger than $C_l^*(H_{aft})$, then the buffer size of $H_{aft}$ grows. If the buffer of $H_{aft}$ grows beyond $B_l^*(H_{aft})$, then the exit rate of $H_{aft}$ begins to drop thereby, triggering the spiraling effect. 
+
+\subsection{Identifying Sudden Jams}
+\label{sec:sudden-jams}
+
+The phenomenon of traffic collapse as defined in the previous section leads to a \emph{traffic jam}, which is a prolonged state of very slow movement of vehicles on the road. A road segment is said to be in a state of \emph{complete jam} when the density is maximum and the average speed of vehicles in the segment is 0 i.e. the vehicles have come to a standstill. Above a certain threshold of density, or equivalently, below a certain threshold of the average speed of the flow of vehicles in the segment, the segment can be said to be \emph{approaching} a jam. The choice of either threshold is based on the range of possible speeds in the segment. We define \emph{sudden jam} qualitatively as the state when we approach a jam quickly. That is, if the traffic collapse happens over a very short time period (typically within a matter of minutes), then we call it a sudden jam. This can happen due to a rapid build-up in the buffer size, in turn resulting in a rapid drop in vehicle speeds in the segment. Sudden jams are very common in congested cities all over the world \citep{Jain2012Road}.
+
+Formally, a sudden jam may be defined as follows. Consider a point in time $t$ in segment $i$ and $T_i$ be the corresponding time-series array of observation times. Let $id_t$ be the index of time $t$ in $T_i$. Consider two positive integers, $m$ and $n$ where $m < n$. The \emph{prediction} window is the interval $(t, T_i(id_t + m))$, and the \emph{target} window is $[T_i(id_t+m), T_i(id_t+n)]$. Further, let the \emph{observation} window be an interval prior to $t$ that is the same size as the target window based on the number of observations: $[T_i(id_t-(n-m)), t]$. A \emph{sudden jam} at time $t$ is a condition in which acceleration between the target and observation windows is less-than, or equal to, some threshold $\alpha$. Equation~\ref{eqn:sudden-drop} shows the mathematical definition of the sudden jam function.
+
+\begin{equation}
+  s_{t}(x, m, n) =\begin{cases}
+  1 & \text{if }
+  \frac{1}{(T_i(m)-t)\times(n-m)}
+  \left(\sum_{i=t+m}^{t+n}x_{i} - \sum_{i=t-(n-m)}^{t}x_{i}\right)
+  \leq
+  \alpha \\
+  0 & \text{otherwise.}
+  \end{cases}
+  \label{eqn:sudden-drop}
+\end{equation}
+
+Essentially, there is a sudden jam if the average speed of the observation window differs from the average speed of the target window, hence the division by the window size $n-m$. The additional factor in the denominator, $T_i(m)-t$, is the temporal size of the target window, converting the derivation to one of acceleration, and allowing $\alpha$ to be expressed as gravitational units. This not only allows the metric to be consistent with the literature on sudden braking events \citep{harbluk2007,simons2009}, but removes biases toward segments with faster free-flows. By ``normalizing'' with respect to deceleration, the impact that the slow down has on the passenger remains relatively constant. We apply this definition in our New York dataset, where we have speed data from very selected road segments, especially freeways, bridges, and tunnels, every minute, collected using loop detector instrumentation, from the local transportation department (NYC DOT) \citep{nydot}. The results are shown in the next section~\S\ref{sec:results}.
+
+\subsection{Speed-Distribution Curves}
+\label{sec:speed-dist}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[width=\columnwidth]{figures/nairobi/speed-plots/4716859-speed-plot-good.pdf}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[width=\columnwidth]{figures/nairobi/speed-plots/25036471-speed-plot-good.pdf}
+    \end{subfigure}
+    \caption{Examples of most segments (90\%) where there were two clear break points in the CDF of observed speeds. We named these breakpoints $s_1$ and $s_2$. The $s_1$ speed would be approximately the point at which the traffic crosses the ``threshold'' density for a jam. These breakpoints were obtained by fitting a piecewise linear model to the CDF function.}
+    \label{fig:nairobi-speedplot-good}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[width=\columnwidth]{figures/nairobi/speed-plots/4730073-speed-plot-bad.pdf}
+    \end{subfigure}\quad
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[width=\columnwidth]{figures/nairobi/speed-plots/25858036-speed-plot-bad.pdf}
+    \end{subfigure}
+    \caption{Examples of some segments (10\%) where the speed CDFs were different. There were no two clear breakpoints, hence not a well-defined threshold density to define a jam. Note that this is \emph{not} an artifact of the amount of available data in these segments -- some of these segments had even more data available than those in the first set.}
+    \label{fig:nairobi-speedplot-bad}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.6\textwidth}
+        \includegraphics[width=\columnwidth]{figures/speeds_nyc.png}
+    \end{subfigure}\quad
+    ~
+    \begin{subfigure}{0.6\textwidth}
+        \includegraphics[width=\columnwidth]{figures/speeds_nairobi.png}
+    \end{subfigure}\quad
+    ~
+    \begin{subfigure}{0.6\textwidth}
+        \includegraphics[width=\columnwidth]{figures/speeds_sao_paulo.png}
+    \end{subfigure}
+    \caption{Distribution of the maximum, minimum, $s_1$ and $s_2$ speeds across all segments with sufficient data points. The medians for each of the four quantities are shown at the top of the plot. We observe that the median value of $s_1$ corresponds to the value of 20 kph across all three cities.}
+    \label{fig:speeds-plot}
+\end{figure}
+
+We explore the distribution of mean segment speeds in the Uber movements dataset by plotting the cumulative distribution of speed time series.
+Given the hourly speed data in a road segment over a period of time, we first sample the speed time series using a Poisson distribution with $\lambda = 8$ to remove temporal correlation effects in the speed data. The value of $\lambda$ was chosen based on the length of observed regions of low-speeds (or jams). Then we plot a distribution of all the measured/observed average vehicle speeds as a cumulative density, which shows the distribution of speeds across all the segments observed over the entire time period of two years. For well-behaved segments shown in Figure \ref{fig:nairobi-speedplot-good}, which make up almost 90\% of all segments, we obtain an S-shaped curve, while for the remaining segments, as shown in Figure \ref{fig:nairobi-speedplot-bad}, we see irregular shapes.
+
+For the well-behaved segments, it is clear that there are two turning points, which show significant transitions in the traffic behavior of the segment. To obtain the corresponding values of speeds for these points, we fit a 3-way piecewise linear function to this CDF using the \textit{pwlf} library in Python \citep{pwlf} to obtain the two break points, $s_1$ and $s_2$, such that $s_1 < s_2$. Well-behaved segments have two clear break-points while the remaining segments don't have clear break-points.
+
+Figure~\ref{fig:speeds-plot} shows the distribution of the minimum, maximum, $s_1$, and $s_2$ speeds for all the valid segments for Nairobi, New York City, and S\~{a}o Paulo. We note that the median value of $s_1$ is about 20 kph across all three cities. This is an interesting observation, given that the other three quantities show significant differences across the three cities. In the next section, we hypothesize that $s_1$ value of a segment corresponds to an important phase-transition point in the traffic curve. This might be the reason why we get similar values of $s_1$ across all cities.
+
+
+\subsection{Estimating Traffic Curves}
+\label{sec:est-speed-density}
+
+In practice, sudden jams happen over very short timescales, such as within 5 minutes \citep{Jain2012Road}, and we might not always have speed or density data at that fine granularity in order to be able to analyze them. In such situations, we cannot apply the formula from equation~\ref{eqn:sudden-drop}. Additionally, we might not have information about the actual vehicle density on the road. In such cases, under the framework of certain assumptions, we can estimate the traffic curve from the speed data alone, from which we can identify key threshold points for determining sudden jams. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\columnwidth]{figures/traffic_curve_regions.png}
+    \caption{Dividing the traffic curve into different regions based on traffic behavior. The free-flow region corresponds to equilibrium traffic where the link can maintain free-flow traffic before the optimal buffer capacity. The spiraling region corresponds to the rapid drop in exit rate with increasing buffer capacity, which ultimately leads to traffic collapse, leading to the jam region of the traffic curve.}
+    \label{fig:traffic-regions}
+\end{figure}
+
+Now we describe a methodology to compute the traffic curve, as in figure~\ref{fig:curves}, from observed hourly speed data. 
+We begin by dividing the traffic curve into three different regions based on our observations in mean-speed distributions, namely the free-flow region, the spiraling region, and the jam region. The free-flow region of the traffic curve represents a constant flow under equilibrium, which is only possible before the optimal buffer capacity ($B_l^*$) as shown in Figure \ref{fig:curves}. The spiraling region of the traffic curve represents the phase after the optimal buffer capacity has been crossed and when the exit rate of the link rapidly drops. The spiraling region ultimately leads to the final region of the traffic curve, the jam region where entire traffic is brought to a standstill and moves forward at a very small constant speed. Figure \ref{fig:traffic-regions} provides an illustration of these regions.
+We make a few assumptions for simplistic modeling.
+\begin{itemize}
+    \item Drivers try to keep moving as fast as possible at all times, keeping with the pace of the rest of the traffic, while driving safely and not exceeding the speed limit. This is based on Newell's car-following traffic stream model \cite{Newell2002ASC}, where every car follows the preceding car with a minimum space and time gap. 
+    \item All vehicles are modeled as rectangular blocks of fixed length and all roads are single lanes only, with only a single direction of travel. Overtaking dynamics are not considered. In terms of traffic queuing theory, we assume a FIFO (first in - first out) queue discipline, which is the most commonly used queuing model \cite{May2000}. This assumption is also implicit in the car-following traffic stream model.
+\end{itemize}
+
+First, we focus on the free-flow region of the traffic curve. Based on common knowledge in written driving tests \citep{dtsuccess}, drivers are required to maintain a certain stopping distance with vehicles in front of them, which consists of two components, the thinking distance, and the braking distance. The thinking distance is based on the human reaction time and is linear with the speed of the vehicle while the braking distance is the distance it takes for the brakes to bring the vehicle to stop, which is quadratic with respect to the speed of the vehicle. Thus, the stopping distance can be expressed as:
+
+\begin{equation}
+  d(s) = t\times s + t'\times s^2
+  \label{eqn:stopping-distance}
+\end{equation}
+
+where $t$ represents the human reaction time threshold while $t'$ is the corresponding constant for the quadratic term, and $s$ is the speed of the vehicle. It should be noted that the above relationship between inter-car distance and vehicle speed should be largely accurate for the low buffer-density  phase of the traffic curve. Based on \citep{dtsuccess}, the values for $t$ and $t'$ should be $0.675$ and $0.076$ respectively. Traffic mismanagement and chaotic driving conditions are likely to cause these values to be lower than the recommended values.
+
+Now, let us assume an infinite road segment constrained under previous assumptions, filled with cars maintaining a constant speed s. In this case, the buffer density of the link would be:
+
+\begin{equation}
+    B(s) = \frac{l_c}{l_c + d(s)} = \frac{l_c}{l_c + t\times s + t'\times s^2}
+    \label{eqn:buffer-speed}
+\end{equation}
+
+where $d$ is the stopping distance and $l_c$ is the length of each car. For simplicity, we assume all cars are of equal length $l_c = 4$ m. At the same time, we have the following relations between exit rate, buffer density and speed in the segment:
+
+\begin{equation}
+    C(s) = B(s) \times \frac{s}{l_c}
+    \implies C(s) = \frac{s}{l_c + d(s)} = \frac{s}{l_c + t\times s + t'\times s^2}
+    \label{eqn:exit-speed}
+\end{equation}
+
+Equations \ref{eqn:buffer-speed} and \ref{eqn:exit-speed} give us a parametric relationship between buffer capacity and exit rate, which is valid for the low-density phase of the traffic curve. Now, let us consider the other extreme phase of the traffic curve, the jam region.
+
+The \emph{jam density} is the upper limit on free-flowing traffic density, beyond which the road segment is said to be in the state of a jam \citep{may_1990_traffic}. Although there is a bit of variation on this threshold density in literature \citep{Knoop_2017_Automatic,Wu_2002_New}, the theory according to \citet{may_1990_traffic} gives a value for jam density of 185 to 210 vehicles per kilometer per lane, which translates to between 74\% and 84\% lane occupancy, assuming an average car length of 4 meters. We assume the threshold for a jam to be 66\% occupancy of the road segment. This corresponds to a spacing of half a car between every two cars. We believe that such a small distance between vehicles is enough to bring the traffic to a stand-still.
+
+From the jam point onward, the relationship between buffer capacity and exit rate no longer follows the parametric equations \ref{eqn:buffer-speed} and \ref{eqn:exit-speed}. For deriving a relationship between the two entities, we consider the case where the cars are packed in the road segment with inter-car spacing D and the traffic is at standstill. Say that after this particular road segment, we cross the choke point and the traffic resumes its free flow state. An example of such a situation could be a smaller road merging into an express highway. In this case, say that N cars are able to exit the road segment in time duration T. Then, the exit rate $C_0$ is given by $\frac{N}{T}$. Now, consider the case when the inter-car spacing is reduced by a small amount $\delta D$. Then, the buffer capacity of the new situation is given by:
+
+\begin{equation}
+    B(\delta D) = \frac{l_c}{l_c+D-\delta D}
+    \label{eqn:buffer-distance}
+\end{equation}
+
+Also, due to the cars having lesser inter-car spacing, each car must wait an additional time $\delta T$ before it can accelerate to the speed of the car in front of it. But, it should be noted that this additional time keeps getting accumulated for each car since the second car must wait $\delta T$ for the first car before accelerating, while the third car must wait $\delta T$ for the second car, and so on. Therefore, the time taken for N cars to cross the choke point will be $T + N\times \delta T$. Therefore, the exit rate, in this case, would be:
+
+\begin{equation}
+    C(\delta T) = \frac{N}{T + N \times \delta T}
+    \label{eqn:exit-time}
+\end{equation} 
+
+Now, we consider the lowest of the traffic corresponding to the jam exit rate $C_0$ as $S$. In that case, we have the following relation:
+
+\begin{equation*}
+    \delta D = S \times \delta T
+\end{equation*}
+
+Following the parametric forms in equations \ref{eqn:buffer-speed} and \ref{eqn:exit-speed}, we have:
+
+\begin{equation*}
+    C_0 = \frac{S}{l_c+D}
+    \implies \frac{N}{T} = \frac{S}{l_c+D}
+    \implies N = \frac{S \times T}{l_c+D}
+\end{equation*}
+
+Then, substituting the above-obtained value of N in equation \ref{eqn:exit-time}, we get:
+
+\begin{equation*}
+    C(\delta T) = \frac{S \times T}{(l_c+D)\times (T + \frac{ST\delta T}{l_c+D})}
+    \implies C(\delta T) = \frac{S}{l_c+D+S\times \delta T}
+\end{equation*}
+
+Now, we use the relationship between $\delta D$ and $\delta T$ in the above equation. Thus, we have:
+
+\begin{equation}
+    C(\delta D) = \frac{S}{l_c+D+\delta D}
+    \label{eqn:exit-distance}
+\end{equation}
+
+Equations \ref{eqn:buffer-distance} and \ref{eqn:exit-distance} give a parametric relationship between buffer capacity and exit rate for the high buffer density or jam-phase of the traffic curve. Thus, we have two different parametric forms of relationship between exit rate and buffer capacity in three different regions, namely the free-flow and jam regions, of the traffic curve. In the spiraling region lying in between the two regions, the dynamics of the exit rate and buffer capacity are non-trivially related and hard to deduce. As we saw in section \ref{sec:speed-dist}, the mean segment speed distributions show clear break points at $s_1$ and $s_2$, where for speeds lower than $s_1$, we observe rapidly decreasing values of mean segment speeds, showing the relationship between $s_1$ and traffic collapse. Thus, we hypothesize that the free-flow region of the traffic curve transitions to the spiraling region around the $s_1$ speed value for a given segment. This gives us the phase-transition point between the free-flow and the spiraling phases of the traffic curve. The spiraling phase would then smoothly join into the jam phase of the traffic curve. We assume that the jam phase starts at $B_0 = 0.66$ and the corresponding speed of traffic at this point (i.e. $S$) is 3.6 km/hr (1 m/sec). Then, we use parabolic curve fitting and smoothing to complete a continuous and differentiable transition between the two regions of the traffic curve and obtain the complete traffic curve as given in Figure \ref{fig:emperical-curves} for different segments.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\columnwidth}
+        \includegraphics[width=\columnwidth]{figures/em-curve-1.png}
+    \end{subfigure}
+    \begin{subfigure}{0.45\columnwidth}
+        \includegraphics[width=\columnwidth]{figures/em-curve-2.png}
+    \end{subfigure}
+    ~
+    \begin{subfigure}{0.45\columnwidth}
+        \includegraphics[width=\columnwidth]{figures/em-curve-3.png}
+    \end{subfigure}
+    \begin{subfigure}{0.45\columnwidth}
+        \includegraphics[width=\columnwidth]{figures/em-curve-4.png}
+    \end{subfigure}
+    \caption{Empirically derived traffic curves for four different road segments with their open street map way id given in figure titles. As can be seen, the first phase transition point lies close to the values of exit rate and buffer capacity given by $s_1$ according to equations \ref{eqn:buffer-speed} and \ref{eqn:exit-speed}. The second transition point is fixed on the traffic curve based on our assumptions.}
+    \label{fig:emperical-curves}
+\end{figure}
+
+
+\subsection{Sudden Jams in Hourly Resolution}
+\label{sec:jam-hourly}
+
+In reality, the perception of a ``jam'' would depend on the particular road segment. On a highway, where speed limits may normally be upwards of 100 kph, drivers may perceive the state of driving at less than, say even 40 kph, to be in a state of a jam. Whereas on a city road, the limit is much lower. 
+
+We observe two inflection points in the speed distribution ($s_1$ and $s_2$), where there is a sudden change in the gradient. We also note that the median speed of the segment is close to $\frac{s_1+s_2}{2}$. Another observation is that $s_2 \leq 3\times s_1$ with high probability. Based on this, we heuristically define traffic jams (called slowdown jams) as instances of time when the value of mean segment speed falls below $\frac{s_1+s_2}{4}$. Since we see a sudden drop in speeds below $s_1$ and $\frac{s_1+s_2}{4}<s_1$ with high probability, we choose this as the threshold for our definition. Note that other values of the threshold can be chosen with similar justifications.
+
+For understanding, if there is a correlation between sudden jams and showdown jams, we generate the hourly resolution of a section of the NYCDOT dataset by averaging the speeds reported over a segment for each hour. Note that this method of generating hourly resolution is inaccurate because we don't have data about the density of cars in the given links. Also, we see that in hourly resolution data obtained by this process, most segments don't "behave well", in that they don't have clear breakpoints. Still, we proceed to  apply the definition of slowdown jams on the hourly resolution of the NYCDOT data to compute the occurrences of slowdown jams. After this, for each occurrence of a slowdown jam, we take a look at the observations that make up the hourly average and check if we observe a sudden jam based on the definition given in equation \ref{eqn:sudden-drop}. Taking the recent 2 million observations from the NYCDOT data, we find that in \textbf{67.38\%} of the cases where we observe a slowdown jam, we can see a sudden jam appearing in the corresponding hour. Note that this happens even for "ill-behaved" segments, hence, we can safely assume that the occurrence of slowdown jams, in reality, should be strongly correlated with sudden jams in reality.
+
